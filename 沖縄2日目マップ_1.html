@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沖縄旅行 2日目プラン | 2026年7月17日</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root {
+    --ocean: #0077B6;
+    --foliage: #2D6A4F;
+    --night: #03045E;
+    --foam: #CAF0F8;
+    --plan-a: #1A7FCC;
+    --plan-b: #2D8A55;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: #f0f8ff; color: #1a1a2e; }
+
+  header {
+    background: linear-gradient(135deg, var(--night) 0%, var(--ocean) 65%, #00B4D8 100%);
+    color: white;
+    padding: 28px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0; height: 36px;
+    background: #f0f8ff;
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(20px,5vw,34px); text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  header p { margin-top: 6px; font-size: 13px; opacity: 0.85; }
+  .badge { display: inline-block; margin-top: 12px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); padding: 4px 16px; border-radius: 20px; font-size: 12px; letter-spacing: 0.06em; }
+
+  /* legend */
+  .legend {
+    max-width: 860px; margin: 24px auto 0; padding: 0 16px;
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    background: white; border-radius: 10px; padding: 8px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 13px; font-weight: 700;
+  }
+  .legend-line { width: 32px; height: 4px; border-radius: 2px; }
+  .line-a { background: var(--plan-a); }
+  .line-b { background: var(--plan-b); }
+  .dot-shared { width: 12px; height: 12px; border-radius: 50%; background: #7C3AED; border: 2px solid white; box-shadow: 0 0 0 1px #7C3AED; }
+
+  /* map */
+  .map-wrap { max-width: 860px; margin: 14px auto 0; padding: 0 16px; }
+  #map { width: 100%; height: 480px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,119,182,0.18); border: 2px solid var(--foam); }
+
+  /* schedule cards */
+  .plans { max-width: 860px; margin: 20px auto 0; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){ .plans { grid-template-columns: 1fr; } }
+
+  .plan-card { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+  .plan-header { padding: 14px 18px; color: white; display: flex; align-items: center; gap: 10px; }
+  .plan-a .plan-header { background: linear-gradient(135deg, #023e8a, var(--plan-a)); }
+  .plan-b .plan-header { background: linear-gradient(135deg, #1b4332, var(--plan-b)); }
+  .plan-num { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; flex-shrink: 0; }
+  .plan-header h3 { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .plan-header p { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .plan-body { padding: 14px 16px; }
+
+  .stop { display: flex; gap: 10px; margin-bottom: 10px; }
+  .stop:last-child { margin-bottom: 0; }
+  .stop-time { font-size: 10px; font-weight: 700; color: #999; min-width: 68px; padding-top: 3px; }
+  .stop-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .plan-a .stop-dot { background: var(--plan-a); }
+  .plan-b .stop-dot { background: var(--plan-b); }
+  .stop-name { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .stop-name a { color: inherit; text-decoration: none; }
+  .plan-a .stop-name a:hover { color: var(--plan-a); }
+  .plan-b .stop-name a:hover { color: var(--plan-b); }
+  .stop-desc { font-size: 11px; color: #666; margin-top: 1px; }
+  .stop-sub  { font-size: 10px; color: #aaa; margin-top: 2px; }
+
+  /* links */
+  .links { max-width: 860px; margin: 16px auto 0; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){ .links { grid-template-columns: 1fr; } }
+  .links-card { background: white; border-radius: 12px; padding: 14px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+  .links-card h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 10px; }
+  .plan-a-links h4 { color: var(--plan-a); }
+  .plan-b-links h4 { color: var(--plan-b); }
+  .link-row { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+  .link-row:last-child { border-bottom: none; }
+  .link-row a { font-size: 12px; color: var(--ocean); text-decoration: none; font-weight: 500; }
+  .link-row a:hover { text-decoration: underline; }
+  .maps-link { margin-left: auto; font-size: 11px; }
+  .maps-link a { color: #aaa !important; font-weight: 400 !important; font-size: 11px; }
+
+  .notes { max-width: 860px; margin: 16px auto 28px; padding: 0 16px; }
+  .notes-inner { background: white; border-radius: 12px; padding: 12px 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-left: 4px solid #00B4D8; }
+  .notes-inner p { font-size: 12px; color: #666; line-height: 1.8; }
+  footer { text-align: center; padding: 14px; font-size: 11px; color: #bbb; border-top: 1px solid #eee; }
+
+  .leaflet-popup-content { font-family: 'Noto Sans JP', sans-serif; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌺 沖縄旅行 2日目プラン比較</h1>
+  <p>宿泊：リーガロイヤルグラン沖縄（旭橋駅直結）</p>
+  <div class="badge">2026年7月17日（金）｜公共交通中心 / 昼飲みあり / 17:00帰還</div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-line line-a"></div>プランA ルート（青）</div>
+  <div class="legend-item"><div class="legend-line line-b"></div>プランB ルート（緑）</div>
+  <div class="legend-item"><div class="dot-shared"></div>プランA・B 共通スポット</div>
+</div>
+
+<div class="map-wrap">
+  <div id="map"></div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="plans">
+  <div class="plan-card plan-a">
+    <div class="plan-header">
+      <div class="plan-num">A</div>
+      <div><h3>海・景色・リゾート昼飲み型</h3><p>バス移動でリゾート感満喫</p></div>
+    </div>
+    <div class="plan-body">
+      <div class="stop"><div class="stop-time">10:30</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://www.rihgaroyalgran-okinawa.co.jp/" target="_blank">リーガロイヤルグラン沖縄</a></div><div class="stop-sub">🚶 徒歩5分 → 那覇バスターミナル</div></div></div>
+      <div class="stop"><div class="stop-time">10:40</div><div class="stop-dot"></div><div><div class="stop-name">那覇バスターミナル 乗車</div><div class="stop-sub">🚌 TK02 ウミカジライナー 約30分 / 約360円</div></div></div>
+      <div class="stop"><div class="stop-time">11:15〜13:30</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://www.umikajiterrace.com/" target="_blank">瀬長島ウミカジテラス</a></div><div class="stop-desc">🍺 海を見ながら昼飲み・ランチ</div></div></div>
+      <div class="stop"><div class="stop-time">13:35</div><div class="stop-dot"></div><div><div class="stop-name">瀬長島 出発</div><div class="stop-sub">🚌 TK02 ウミカジライナー 約30分</div></div></div>
+      <div class="stop"><div class="stop-time">14:10〜15:30</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://naminouegu.jp/" target="_blank">波上宮・波の上ビーチ</a></div><div class="stop-desc">⛩️🏖️ 海沿い散歩・休憩</div></div></div>
+      <div class="stop"><div class="stop-time">15:30〜16:00</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://www.rihgaroyalgran-okinawa.co.jp/" target="_blank">ホテル帰還</a></div><div class="stop-sub">🚕 タクシーor徒歩 約10〜15分</div></div></div>
+    </div>
+  </div>
+
+  <div class="plan-card plan-b">
+    <div class="plan-header">
+      <div class="plan-num">B</div>
+      <div><h3>ローカル市場・せんべろ昼飲み型</h3><p>地元の雰囲気をディープに体験</p></div>
+    </div>
+    <div class="plan-body">
+      <div class="stop"><div class="stop-time">10:30</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://www.rihgaroyalgran-okinawa.co.jp/" target="_blank">リーガロイヤルグラン沖縄</a></div><div class="stop-sub">🚕 タクシー 約10分 / 約1,000円</div></div></div>
+      <div class="stop"><div class="stop-time">11:00〜12:30</div><div class="stop-dot"></div><div><div class="stop-name"><a href="http://www.tomariiyumachi.com/" target="_blank">泊いゆまち（泊魚市場）</a></div><div class="stop-desc">🐟 海鮮・昼飲み・市場散策</div></div></div>
+      <div class="stop"><div class="stop-time">12:30</div><div class="stop-dot"></div><div><div class="stop-name">泊いゆまち 出発</div><div class="stop-sub">🚕 タクシー 約10〜15分 / 約1,200円</div></div></div>
+      <div class="stop"><div class="stop-time">13:00〜15:30</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://sakaemachi.okinawa/" target="_blank">栄町市場</a></div><div class="stop-desc">🍻 せんべろ・ハシゴ酒</div></div></div>
+      <div class="stop"><div class="stop-time">15:40〜16:20</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://naminouegu.jp/" target="_blank">波上宮 or 波の上ビーチ</a></div><div class="stop-desc">⛩️🏖️ 海と神社で締め</div></div></div>
+      <div class="stop"><div class="stop-time">16:20〜17:00</div><div class="stop-dot"></div><div><div class="stop-name"><a href="https://www.rihgaroyalgran-okinawa.co.jp/" target="_blank">ホテル帰還</a></div><div class="stop-sub">🚕 タクシー 約10分</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LINKS -->
+<div class="links">
+  <div class="links-card plan-a-links">
+    <h4>🅐 プランA リンク集</h4>
+    <div class="link-row"><span>🏨</span><a href="https://www.rihgaroyalgran-okinawa.co.jp/" target="_blank">リーガロイヤルグラン沖縄</a><span class="maps-link"><a href="https://maps.google.com/?cid=15156591401163917405" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>🏝️</span><a href="https://www.umikajiterrace.com/" target="_blank">瀬長島ウミカジテラス</a><span class="maps-link"><a href="https://maps.google.com/?cid=11904711692991169464" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>⛩️</span><a href="https://naminouegu.jp/" target="_blank">波上宮</a><span class="maps-link"><a href="https://maps.google.com/?cid=8604780068634698924" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>🏖️</span><a href="http://www.naminouebeach.jp/" target="_blank">波の上ビーチ</a><span class="maps-link"><a href="https://maps.google.com/?cid=6358497946686522270" target="_blank">地図📍</a></span></div>
+  </div>
+  <div class="links-card plan-b-links">
+    <h4>🅑 プランB リンク集</h4>
+    <div class="link-row"><span>🏨</span><a href="https://www.rihgaroyalgran-okinawa.co.jp/" target="_blank">リーガロイヤルグラン沖縄</a><span class="maps-link"><a href="https://maps.google.com/?cid=15156591401163917405" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>🐟</span><a href="http://www.tomariiyumachi.com/" target="_blank">泊いゆまち（泊魚市場）</a><span class="maps-link"><a href="https://maps.google.com/?cid=4017231740454652322" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>🍻</span><a href="https://sakaemachi.okinawa/" target="_blank">栄町市場</a><span class="maps-link"><a href="https://maps.google.com/?cid=14465431589086949365" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>⛩️</span><a href="https://naminouegu.jp/" target="_blank">波上宮</a><span class="maps-link"><a href="https://maps.google.com/?cid=8604780068634698924" target="_blank">地図📍</a></span></div>
+    <div class="link-row"><span>🏖️</span><a href="http://www.naminouebeach.jp/" target="_blank">波の上ビーチ</a><span class="maps-link"><a href="https://maps.google.com/?cid=6358497946686522270" target="_blank">地図📍</a></span></div>
+  </div>
+</div>
+
+<div class="notes">
+  <div class="notes-inner">
+    <p>※ バス時刻は2026年6月時点の運行情報を参考に作成。<br>
+    ※ TK02 ウミカジライナーは平日も本数が比較的多く、那覇〜瀬長島間の移動に便利。<br>
+    ※ 金曜夕方は渋滞の可能性があるため、余裕を持った移動推奨。</p>
+  </div>
+</div>
+<footer>沖縄旅行 2026年7月17日（金）2日目プラン比較</footer>
+
+<script>
+const HOTEL   = [26.2107228, 127.6756925];
+const UMIKAJI = [26.1766603, 127.6404367];
+const NAMINOE = [26.2209705, 127.6715838]; // 波上宮+波の上ビーチ 中間
+const TOMARI  = [26.2300663, 127.6802558];
+const SAKAEMACHI = [26.2172749, 127.6967472];
+
+const map = L.map('map', { zoomControl: true }).setView([26.205, 127.668], 13);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO',
+  maxZoom: 19
+}).addTo(map);
+
+// ---- ルート線 ----
+// Plan A: ホテル → ウミカジテラス → 波上宮 → ホテル
+L.polyline([HOTEL, UMIKAJI], { color: '#1A7FCC', weight: 4, opacity: 0.85, dashArray: '8,5' }).addTo(map);
+L.polyline([UMIKAJI, NAMINOE], { color: '#1A7FCC', weight: 4, opacity: 0.85, dashArray: '8,5' }).addTo(map);
+L.polyline([NAMINOE, HOTEL], { color: '#1A7FCC', weight: 4, opacity: 0.85 }).addTo(map);
+
+// Plan B: ホテル → 泊いゆまち → 栄町市場 → 波上宮 → ホテル
+L.polyline([HOTEL, TOMARI], { color: '#2D8A55', weight: 4, opacity: 0.85, dashArray: '8,5' }).addTo(map);
+L.polyline([TOMARI, SAKAEMACHI], { color: '#2D8A55', weight: 4, opacity: 0.85, dashArray: '8,5' }).addTo(map);
+L.polyline([SAKAEMACHI, NAMINOE], { color: '#2D8A55', weight: 4, opacity: 0.85, dashArray: '8,5' }).addTo(map);
+L.polyline([NAMINOE, HOTEL], { color: '#2D8A55', weight: 4, opacity: 0.85 }).addTo(map);
+
+// ---- マーカー定義 ----
+function circleIcon(color, label) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="
+      width:36px;height:36px;border-radius:50%;
+      background:${color};border:3px solid white;
+      box-shadow:0 2px 8px rgba(0,0,0,0.3);
+      display:flex;align-items:center;justify-content:center;
+      font-size:14px;line-height:1;color:white;font-weight:900;
+      font-family:'Noto Sans JP',sans-serif;
+    ">${label}</div>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -20],
+  });
+}
+
+function popup(name, plan, web, maps) {
+  return `<div style="font-family:'Noto Sans JP',sans-serif;min-width:160px;line-height:1.5">
+    <strong style="font-size:14px">${name}</strong><br>
+    <span style="font-size:11px;color:#888">${plan}</span><br>
+    <a href="${web}" target="_blank" style="font-size:12px;color:#0077B6">公式サイト →</a>
+    &nbsp;
+    <a href="${maps}" target="_blank" style="font-size:12px;color:#666">地図 📍</a>
+  </div>`;
+}
+
+// ホテル（共通）
+L.marker(HOTEL, { icon: circleIcon('#6B21A8', '🏨') }).addTo(map)
+  .bindPopup(popup('リーガロイヤルグラン沖縄','共通 出発・帰還','https://www.rihgaroyalgran-okinawa.co.jp/','https://maps.google.com/?cid=15156591401163917405'));
+
+// Plan A スポット
+L.marker(UMIKAJI, { icon: circleIcon('#1A7FCC', 'A') }).addTo(map)
+  .bindPopup(popup('瀬長島ウミカジテラス','プランA','https://www.umikajiterrace.com/','https://maps.google.com/?cid=11904711692991169464'));
+
+// 共通スポット（波上宮・波の上ビーチ）
+L.marker(NAMINOE, { icon: circleIcon('#7C3AED', 'A/B') }).addTo(map)
+  .bindPopup(popup('波上宮・波の上ビーチ','共通（A/B）','https://naminouegu.jp/','https://maps.google.com/?cid=8604780068634698924'));
+
+// Plan B スポット
+L.marker(TOMARI, { icon: circleIcon('#2D8A55', 'B') }).addTo(map)
+  .bindPopup(popup('泊いゆまち（泊魚市場）','プランB','http://www.tomariiyumachi.com/','https://maps.google.com/?cid=4017231740454652322'));
+
+L.marker(SAKAEMACHI, { icon: circleIcon('#2D8A55', 'B') }).addTo(map)
+  .bindPopup(popup('栄町市場','プランB','https://sakaemachi.okinawa/','https://maps.google.com/?cid=14465431589086949365'));
+</script>
+</body>
+</html>
